@@ -14,7 +14,8 @@ const WIKI_MODE_TO_KEY = new Map<string, string | null>([
   ["Attack/Defend", "ad"], // e.g. cp_dustbowl, cp_gorge
   ["Attack/DefendPayload", "cppl"], // cppl_gavle (wiki concatenates without space)
   ["Attack/Defend Payload", "cppl"], // alternate spacing
-  ["Medieval Mode", "medieval"], // cp_degrootkeep etc.
+  ["Medieval Mode", "medieval"],
+  ["Attack/DefendMedieval Mode", "medieval"], // cp_degrootkeep etc.
   ["Capture the FlagMedieval Mode", "medieval"], // ctf_medi_evil: two mode labels in one cell; Medieval Mode changes how the map plays, like cp_degrootkeep
   ["Domination", "cp"], // cp_standin, essentially 5CP
   ["Territorial Control", "tc"],

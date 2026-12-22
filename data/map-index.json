@@ -707,6 +707,21 @@
     },
     "235": {
       "name": "cp_wildcat_event"
+    },
+    "236": {
+      "name": "pl_permafrost"
+    },
+    "237": {
+      "name": "pl_sawtooth"
+    },
+    "238": {
+      "name": "cp_outpost"
+    },
+    "239": {
+      "name": "koth_fjord"
+    },
+    "240": {
+      "name": "koth_databank_snowy"
     }
   }
 }
