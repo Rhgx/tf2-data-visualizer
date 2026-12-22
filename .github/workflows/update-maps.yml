@@ -1,0 +1,59 @@
+name: Update maps
+
+# TF Tracker (Rhgx/tf-tracker) starts this when a GameTracking-TF2 commit changes items_game.txt.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: GameTracking-TF2 commit to read items_game.txt from
+        default: master
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-maps
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Refresh map data
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/items_game.txt" \
+            "https://raw.githubusercontent.com/SteamTracking/GameTracking-TF2/$COMMIT/tf/scripts/items/items_game.txt"
+          pnpm maps --input "$RUNNER_TEMP/items_game.txt" 2>&1 | tee "$RUNNER_TEMP/maps.log"
+          if grep '^warning:' "$RUNNER_TEMP/maps.log"; then
+            echo "::error::The wiki lists a game mode that scripts/map-data/modes.ts does not know"
+            exit 1
+          fi
+      - name: Build, commit and deploy if the data changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data; then
+            echo "The map data is already current"
+            exit 0
+          fi
+          git diff -- data
+          pnpm build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the map list" -- data
+          git push
+          # A push made with the workflow token does not start other workflows.
+          gh workflow run ci.yml --ref main

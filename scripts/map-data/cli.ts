@@ -6,7 +6,6 @@
 // TF2_ITEMS_GAME_PATH can hold the same input path as --input.
 
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { EOL } from "node:os";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -16,12 +15,15 @@ import { buildMapModes, printModeBreakdown } from "./modes.ts";
 const DEFAULT_MAPS_OUTPUT = fileURLToPath(new URL("../../data/map-index.json", import.meta.url));
 const DEFAULT_MODES_OUTPUT = fileURLToPath(new URL("../../data/map-modes.json", import.meta.url));
 
+// The committed files use CRLF, so a refresh on Linux must too.
+const EOL = "\r\n";
+
 // JSON value that keeps insertion order. Plain objects would move numeric
 // keys such as map IDs to the front in ascending order.
 type JsonNode = string | Map<string, JsonNode>;
 
 // Keeps the committed data files byte-identical across refreshes: two-space indent, ASCII-only
-// strings, no trailing newline. Line breaks use os.EOL, so a Windows refresh writes CRLF like the committed files.
+// strings, no trailing newline.
 function formatJson(node: JsonNode, depth = 0): string {
   if (typeof node === "string") {
     // JSON.stringify leaves non-ASCII characters as they are, so each UTF-16 unit is escaped here.

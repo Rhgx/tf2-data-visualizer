@@ -47,6 +47,8 @@ Pushes to `main` build the site and deploy it to GitHub Pages. The workflow in `
 
 ## Updating the map list
 
+New maps arrive on their own: when SteamDB's [GameTracking-TF2](https://github.com/SteamTracking/GameTracking-TF2) commits a change to `items_game.txt`, TF Tracker starts `.github/workflows/update-maps.yml`. It refreshes both files from that commit, builds the site, and commits and deploys if the data changed. It fails without committing if the wiki uses a game mode the script does not know; add the mode to `WIKI_MODE_TO_KEY` in `scripts/map-data/modes.ts`. To run it by hand, use `gh workflow run update-maps.yml`.
+
 `pnpm maps` rebuilds `data/map-index.json` (map names) and `data/map-modes.json` (map modes). The names come from TF2's local `items_game.txt`, so it needs a Team Fortress 2 installation. The modes come from the TF2 Wiki's List of maps, so it needs internet access. The script searches the usual Steam installation and library locations on Windows, Linux, and macOS. If it cannot find TF2, pass the file path:
 
 ```sh
